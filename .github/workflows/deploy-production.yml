@@ -8,21 +8,22 @@ jobs:
   deploy:
     name: Deploy app
     runs-on: ubuntu-latest
+    environment: production
     permissions:
       contents: read
       deployments: write
       statuses: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Create GitHub deployment
-        uses: chrnorm/deployment-action@v2
+        uses: chrnorm/deployment-action@500aa6a23c81ffa1acf71072aee3cfa2cc2e556a # v2
         id: deployment
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           environment: production
           environment-url: https://mission-leader-assistant.fly.dev
           log-url: https://fly.io/apps/mission-leader-assistant/monitoring
-      - uses: superfly/flyctl-actions/setup-flyctl@v1
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # v1
       - name: Set environment secrets on Fly.io
         run: |
           flyctl secrets set \
@@ -35,14 +36,14 @@ jobs:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
       - name: Update deployment status (success)
         if: success()
-        uses: chrnorm/deployment-status@v2
+        uses: chrnorm/deployment-status@6df8d036fd2fee9eb82936733953da1f8382b41e # v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           state: success
           deployment-id: ${{ steps.deployment.outputs.deployment_id }}
       - name: Update deployment status (failure)
         if: failure() && steps.deployment.outcome == 'success'
-        uses: chrnorm/deployment-status@v2
+        uses: chrnorm/deployment-status@6df8d036fd2fee9eb82936733953da1f8382b41e # v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           state: failure
